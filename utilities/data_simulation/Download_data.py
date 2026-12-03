@@ -1,6 +1,7 @@
 import zipfile
 import os
 import subprocess
+import sys
 import time
 import zenodo_get
 
@@ -22,7 +23,7 @@ def download_data(force=False):
         print(f"Folder '{'download'}' created.")
         # Change to the specified folder
     os.chdir(os.path.join(base_folder,'download'))
-    subprocess.check_call(["zenodo_get", 'https://zenodo.org/records/22959607'])
+    subprocess.check_call([sys.executable, "-m", "zenodo_get", 'https://zenodo.org/records/22959607'])
     # Open the zip file
     if force or not os.path.exists('Data'):
         # Unzip the file
