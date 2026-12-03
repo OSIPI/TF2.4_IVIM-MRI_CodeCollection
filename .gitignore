@@ -47,3 +47,4 @@ models
 temp
 .vscode
 .env
+*.egg-info/

@@ -27,6 +27,25 @@ If you would like to use MATLAB-based algorithms or apply the testing framework 
 
 Note that by submitting a contribution to this repository, you agree that your contribution will be licensed under the Apache License, Version 2.0.
 
+## Development setup
+
+The code is tested in CI on Python 3.11, 3.12 and 3.13. To set up a local environment that matches CI:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[test,preproc,plot]"
+```
+
+CI then runs the tests with these two commands:
+
+```bash
+python -m pytest --doctest-modules -r w
+python -m pytest --doctest-modules --dataFile tests/IVIMmodels/unit_tests/generic_brain.json -r w -k test_ivim_fit_saved
+```
+
 ## Repository Organization
 
 The repository is organized in four main folders along with configuration files for automated testing. 
