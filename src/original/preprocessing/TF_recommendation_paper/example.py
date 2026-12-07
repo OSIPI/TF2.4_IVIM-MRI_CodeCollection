@@ -5,8 +5,8 @@ Adjust DATA_PATH and the config below as needed.
 
 import nibabel as nib
  
-from IVIM_preproc_pipeline import preproc_ivim
-from IVIM_preproc_config import (
+from src.original.preprocessing.TF_recommendation_paper.IVIM_preproc_pipeline import preproc_ivim
+from src.original.preprocessing.TF_recommendation_paper.IVIM_preproc_config import (
     IVIMPreprocConfig,
     DenoiseConfig,
     MotionConfig,
