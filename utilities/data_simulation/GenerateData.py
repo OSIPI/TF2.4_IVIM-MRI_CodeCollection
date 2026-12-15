@@ -196,9 +196,9 @@ class GenerateData:
             addnoise = True
         elif SNR == 0:
             addnoise = False
-            noise_std = np.ones((n, 1))
+            noise_std = np.ones(n)
         else:
-            noise_std = np.full((n, 1), 1/SNR)
+            noise_std = np.full(n, 1/SNR)
             addnoise = True
         noise_std = noise_std[:, np.newaxis]
         # loop over array to fill with simulated IVIM data
