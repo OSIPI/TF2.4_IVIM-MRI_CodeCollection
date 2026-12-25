@@ -63,8 +63,10 @@ class PvH_KB_NKI_IVIMfit(OsipiBase):
         """
         # reshape signal as the NKI code expects a 4D array
         signals[signals<0.00001]=0.00001
+        bvalues, index = np.unique(self.bvalues, return_inverse=True)
+        signals = np.bincount(index, weights=signals) / np.bincount(index)
         signals = np.reshape(signals, (1, 1, 1, len(signals)))  # assuming that in this test the signals are always single voxel
-        fit_results = self.NKI_algorithm(signals, self.bvalues.tolist())
+        fit_results = self.NKI_algorithm(signals, bvalues.tolist())
 
         results = {}
         results["D"] = fit_results[0][0,0,0]/1000
