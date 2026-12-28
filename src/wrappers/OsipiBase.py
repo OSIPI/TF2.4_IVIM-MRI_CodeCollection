@@ -179,6 +179,7 @@ class OsipiBase:
         # an algorithm object with that name.
         if algorithm:
             self.osipi_initiate_algorithm(algorithm, bvalues=self.bvalues, thresholds=self.thresholds, bounds=self.bounds, initial_guess=self.initial_guess, **kwargs)
+            self.body_part = body_part # Initiating the algorithm calls __init__ again without it
         else:
             # Only checked here, as initiating an algorithm calls __init__ again without it
             self.osipi_check_bounds_and_initial_guess()

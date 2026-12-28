@@ -189,6 +189,14 @@ class TestOsipiBaseBodyPart:
         fit = OsipiBase(bvalues=[0, 50, 200, 800], body_part="kidney")
         assert fit.body_part == "kidney"
 
+    @pytest.mark.parametrize("kwargs", [{"body_part": "liver"}, {"initial_guess": "liver"}])
+    def test_body_part_kept_with_algorithm(self, kwargs, capsys):
+        """The body_part should survive loading an algorithm, and be cited."""
+        fit = OsipiBase(bvalues=[0, 10, 50, 200, 800], algorithm="OGC_AmsterdamUMC_biexp", **kwargs)
+        assert fit.body_part == "liver"
+        fit.cite()
+        assert "for liver tissue" in capsys.readouterr().out
+
     def test_body_part_none_attribute(self):
         """Default body_part should be None."""
         fit = OsipiBase(bvalues=[0, 50, 200, 800])
