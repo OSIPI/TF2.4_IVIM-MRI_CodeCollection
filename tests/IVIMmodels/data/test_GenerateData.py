@@ -45,6 +45,16 @@ def test_ivim(D, Dp, f, S0, bvals, snr, rician_noise):
     npt.assert_allclose(gd_signal, testing_signal, atol=atol)
 
 
+def test_simulate_training_data_requires_b0():
+    gd = GenerateData(rng=np.random.RandomState(0))
+    with pytest.raises(ValueError, match='must include b = 0'):
+        gd.simulate_training_data([10, 20, 200, 800], n=3)
+
+    # b = 0 does not have to come first
+    data, _, _, _ = gd.simulate_training_data([800, 0, 200], n=3)
+    npt.assert_allclose(data[:, 1], 1)
+
+
 test_linear_data = [
     pytest.param(0, np.linspace(0, 1000, 11), 0, id='0'),
     pytest.param(0.1, np.linspace(0, 1000, 11), 10, id='0.1'),

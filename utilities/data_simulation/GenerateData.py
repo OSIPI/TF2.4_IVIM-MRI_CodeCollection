@@ -154,6 +154,7 @@ class GenerateData:
          ----------
          bvalues : array-like
              A list or array of b-values used in the diffusion signal simulation.
+             Must include b = 0, which is used to normalize the signals.
          SNR : float, or tuple of two floats, optional
              Signal-to-noise ratio. If a tuple (min, max) is provided, SNRs are sampled
              logarithmically between those bounds. If set to 0, no noise is added. Default is (5, 100).
@@ -185,6 +186,8 @@ class GenerateData:
          - Noise is applied after generating noise-free IVIM signals, using either Gaussian or Rician noise.
          - Simulated signals are normalized by the mean S0 (b = 0) signal.
          """
+        if not np.any(np.asarray(bvalues) == 0):
+            raise ValueError('bvalues must include b = 0, because the simulated signals are normalized by the b = 0 signal')
         test = self._rng.uniform(0, 1, (n, 4))
         D = Drange[0] + test[:, [0]] * (Drange[1] - Drange[0])
         f = frange[0] + test[:, [1]] * (frange[1] - frange[0])
