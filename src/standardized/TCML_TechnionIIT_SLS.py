@@ -73,7 +73,9 @@ class TCML_TechnionIIT_SLS(OsipiBase):
                        [self.bounds["D"][1], self.bounds["Dp"][1], self.bounds["f"][1], self.bounds["S0"][1]])
         signals[signals<0]=0
 
-        fit_results = self.fit_least_squares(np.array(signals)[:,np.newaxis],self.bvalues, bounds, min_bval_high=self.thresholds)
+        # the fit uses the first signal as S0, so the b-values need to be in ascending order
+        order = np.argsort(self.bvalues, kind="stable")
+        fit_results = self.fit_least_squares(np.array(signals)[order,np.newaxis],self.bvalues[order], bounds, min_bval_high=self.thresholds)
 
         def get_scalar(val):
             """Convert value to Python scalar, handling numpy arrays."""
