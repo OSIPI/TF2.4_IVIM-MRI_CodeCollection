@@ -22,6 +22,9 @@ def segmented_IVIM_fit(bvalues, dw_data, b_cutoff = 200, bounds=([0.0001, 0.0, 0
         Then D* is fitted using a bi-exponential model with fixed D and f
 
         """
+    if not np.any(bvalues == 0):
+        raise ValueError("segmented_IVIM_fit needs at least one b-value of 0 to estimate f")
+
     bvalues_D = bvalues[bvalues >= b_cutoff]
     dw_data_D = dw_data[bvalues >= b_cutoff]
     dw_data_D = np.clip(dw_data_D, 1e-6, None) # ensure we do not get 0 or negative values that cause nans/infs
@@ -30,7 +33,7 @@ def segmented_IVIM_fit(bvalues, dw_data, b_cutoff = 200, bounds=([0.0001, 0.0, 0
     D, b0_intercept = d_fit_iterative_wls(bvalues_D, log_data_D)
 
     D = np.clip(D, bounds[0][0], bounds[1][0])
-    S0 = dw_data[bvalues == 0].item()
+    S0 = np.mean(dw_data[bvalues == 0]) # there can be more than one b=0 volume
     f = (S0 - b0_intercept) / S0
     f = np.clip(f, bounds[0][1], bounds[1][1])
 
