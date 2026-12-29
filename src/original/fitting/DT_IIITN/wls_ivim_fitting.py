@@ -90,6 +90,9 @@ def wls_ivim_fit(bvalues, signal, cutoff=200, method="WLS"):
             D (float): True diffusion coefficient (mm²/s).
             f (float): Perfusion fraction (0-1).
             Dp (float): Pseudo-diffusion coefficient (mm²/s).
+
+    Raises:
+        ValueError: If no b-value is 0, or if the method is unknown.
     """
     method = method.upper()
     if method not in ("WLS", "RLM"):
@@ -100,7 +103,9 @@ def wls_ivim_fit(bvalues, signal, cutoff=200, method="WLS"):
 
     # Normalize signal to S(b=0)
     s0_vals = signal[bvalues == 0]
-    if len(s0_vals) == 0 or np.mean(s0_vals) <= 0:
+    if len(s0_vals) == 0:
+        raise ValueError("wls_ivim_fit needs at least one b-value of 0 to estimate f")
+    if np.mean(s0_vals) <= 0:
         return 0.0, 0.0, 0.0
     s0 = np.mean(s0_vals)
     signal = signal / s0
