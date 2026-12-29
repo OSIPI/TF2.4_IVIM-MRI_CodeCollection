@@ -129,12 +129,12 @@ def fit_segmented(bvalues, dw_data, bounds=([0, 0, 0.005],[0.005, 0.7, 0.2]), cu
         dw_data=dw_data/np.mean(dw_data[bvalues==0])
         high_b = bvalues[bvalues >= cutoff]
         high_dw_data = dw_data[bvalues >= cutoff]
+        # curve_fit needs an initial guess within the bounds, so move values outside them to the nearest bound
+        Dt0, Fp0, Dp0 = np.clip(p0[:3], bounds[0][:3], bounds[1][:3])
         # correct the bounds. Note that S0 bounds determine the max and min of f
-        assert bounds[0][1] < p0[1]
-        assert bounds[1][1] > p0[1]
         bounds1 = ([bounds[0][0], 0], [bounds[1][0], 10000000000])
         params, _ = curve_fit(lambda b, Dt, int: int * np.exp(-b * Dt ), high_b, high_dw_data,
-                              p0=(p0[0], p0[3]-p0[1]),
+                              p0=(Dt0, p0[3]-Fp0),
                               bounds=bounds1)
         Dt, Fp = params[0], 1 - params[1]
         if Fp < bounds[0][1] : Fp = np.float64(bounds[0][1])
@@ -144,7 +144,7 @@ def fit_segmented(bvalues, dw_data, bounds=([0, 0, 0.005],[0.005, 0.7, 0.2]), cu
         dw_data_remaining = dw_data - (1 - Fp) * np.exp(-bvalues * Dt)
         bounds2 = (bounds[0][2], bounds[1][2])
         # fit for D*
-        params, _ = curve_fit(lambda b, Dp: Fp * np.exp(-b * Dp), bvalues, dw_data_remaining, p0=(p0[2]), bounds=bounds2)
+        params, _ = curve_fit(lambda b, Dp: Fp * np.exp(-b * Dp), bvalues, dw_data_remaining, p0=(Dp0), bounds=bounds2)
         Dp = params[0]
         return Dt, Fp, Dp
     except (RuntimeError, ValueError, FloatingPointError):
@@ -240,14 +240,16 @@ def fit_least_squares(bvalues, dw_data, S0_output=False, fitS0=True,
             # bounds are rescaled such that each parameter changes at roughly the same rate to help fitting.
             bounds2 = ([bounds[0][0] * 1000, bounds[0][1] * 10, bounds[0][2] * 10],
                       [bounds[1][0] * 1000, bounds[1][1] * 10, bounds[1][2] * 10])
-            p1=[p0[0]*1000,p0[1]*10,p0[2]*10]
+            # curve_fit needs an initial guess within the bounds, so move values outside them to the nearest bound
+            p1=np.clip([p0[0]*1000,p0[1]*10,p0[2]*10], bounds2[0], bounds2[1])
             params, _ = curve_fit(ivimN_noS0, bvalues, dw_data, p0=p1, bounds=bounds2)
             S0 = 1
         else:
             # bounds are rescaled such that each parameter changes at roughly the same rate to help fitting.
             bounds2 = ([bounds[0][0] * 1000, bounds[0][1] * 10, bounds[0][2] * 10, bounds[0][3]],
                       [bounds[1][0] * 1000, bounds[1][1] * 10, bounds[1][2] * 10, bounds[1][3]])
-            p1=[p0[0]*1000,p0[1]*10,p0[2]*10,p0[3]]
+            # curve_fit needs an initial guess within the bounds, so move values outside them to the nearest bound
+            p1=np.clip([p0[0]*1000,p0[1]*10,p0[2]*10,p0[3]], bounds2[0], bounds2[1])
             params, _ = curve_fit(ivimN, bvalues, dw_data, p0=p1, bounds=bounds2)
             S0 = params[3]
         # correct for the rescaling of parameters
