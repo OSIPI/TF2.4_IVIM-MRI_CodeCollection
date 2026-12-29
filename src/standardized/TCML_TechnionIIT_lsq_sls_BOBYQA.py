@@ -77,7 +77,9 @@ class TCML_TechnionIIT_lsq_sls_BOBYQA(OsipiBase):
                 return float(val.item())
             return float(val)
 
-        fit_results = self.fit_least_squares(np.array(signals)[:,np.newaxis],self.bvalues, bounds,min_bval_high=self.thresholds)
+        # the fit uses the first signal as S0, so the b-values need to be in ascending order
+        order = np.argsort(self.bvalues, kind="stable")
+        fit_results = self.fit_least_squares(np.array(signals)[order,np.newaxis],self.bvalues[order], bounds,min_bval_high=self.thresholds)
 
         results = {}
         if fit_results[0].size > 0:

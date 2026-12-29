@@ -246,6 +246,30 @@ def test_parallel(algorithmlist,eng,threeddata):
         )
 
 
+def test_bvalue_order(algorithmlist, eng, request):
+    """The order in which the b-values were acquired should not change the fit."""
+    algorithm, requires_matlab, deep_learning = algorithmlist
+    kwargs = {}
+    if requires_matlab:
+        if eng is None:
+            pytest.skip(reason="Running without matlab; if Matlab is available please run pytest --withmatlab")
+        kwargs = {'eng': eng}
+    elif deep_learning:
+        pytest.skip(reason="Deep learning-based algorithms are trained for each set of b-values.")
+    if algorithm == "PvH_KB_NKI_IVIMfit":
+        request.node.add_marker(pytest.mark.xfail(reason="Uses the first two b-values for D*, see PR #207", strict=False))
+    bvals = np.array([0, 5, 10, 20, 30, 50, 80, 150, 200, 300, 400, 600, 800])
+    signal = 0.3 * np.exp(-bvals * 0.02) + 0.7 * np.exp(-bvals * 0.001)
+    order = np.array([9, 3, 0, 12, 5, 1, 7, 10, 2, 6, 11, 4, 8])
+    fit = OsipiBase(algorithm=algorithm, bvalues=bvals, **kwargs)
+    if fit.stochastic:
+        pytest.skip(reason="Stochastic algorithms give a slightly different result each time.")
+    expected = fit.osipi_fit(signal)
+    result = OsipiBase(algorithm=algorithm, bvalues=bvals[order], **kwargs).osipi_fit(signal[order])
+    for key in ("f", "D", "Dp"):
+        npt.assert_allclose(result[key], expected[key], rtol=1e-2, err_msg=f"{key} depends on the order of the b-values")
+
+
 def test_deep_learning_algorithms(deep_learning_algorithms, record_property):
     algorithm, data, bvals, kwargs, requires_matlab, tolerances = deep_learning_algorithms
 

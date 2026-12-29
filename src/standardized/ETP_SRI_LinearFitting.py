@@ -85,7 +85,9 @@ class ETP_SRI_LinearFitting(OsipiBase):
 
             return results
         else: 
-            f, D, Dstar = ETP_object.ivim_fit(self.bvalues, signals)
+            # the fit uses the first signal as S0, so the b-values need to be in ascending order
+            order = np.argsort(self.bvalues, kind="stable")
+            f, D, Dstar = ETP_object.ivim_fit(self.bvalues[order], signals[order])
 
             results["f"] = f
             results["Dp"] = Dstar
