@@ -370,7 +370,7 @@ class OsipiBase:
             # Define parallel function
             def parfun(ijk):
                 single_voxel_data = np.array(data[ijk], copy=True)
-                if not np.isnan(single_voxel_data[0]):
+                if not np.isnan(single_voxel_data).any():
                     fit = self.ivim_fit(single_voxel_data, **kwargs)
                 else:
                     fit={'D':0,'f':0,'Dp':0}
@@ -393,7 +393,7 @@ class OsipiBase:
             for ijk in tqdm(np.ndindex(data.shape[:-1]), total=np.prod(data.shape[:-1]), mininterval=60):
                 # Normalize array
                 single_voxel_data = data[ijk]
-                if not np.isnan(single_voxel_data[0]):
+                if not np.isnan(single_voxel_data).any():
                     fit = self.ivim_fit(single_voxel_data, **kwargs)
                 else:
                     fit={'D':0,'f':0,'Dp':0}
