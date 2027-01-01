@@ -136,7 +136,8 @@ class OGC_AmsterdamUMC_Bayesian_biexp(OsipiBase):
 
         for i in range(4):
             if i == 3:
-                fit_results[i] = np.random.normal(1,0.2,np.shape(fit_results[i]))
+                # fixed seed, so that the same data always gives the same maps
+                fit_results[i] = np.random.default_rng(0).normal(1,0.2,np.shape(fit_results[i]))
             else:
                 below = fit_results[i] < bounds[0][i]
                 above = fit_results[i] > bounds[1][i]
