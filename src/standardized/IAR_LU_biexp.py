@@ -125,7 +125,8 @@ class IAR_LU_biexp(OsipiBase):
             gtab = gradient_table(self.bvalues, bvecs=bvec, b0_threshold=0)
             
             self.IAR_algorithm = IvimModelBiExp(gtab, bounds=bounds, initial_guess=initial_guess)
-        b0_index = np.where(self.bvalues == 0)[0][0]
+        # S0 is fitted, so the lowest b-value does not have to be 0
+        b0_index = np.argmin(self.bvalues)
         mask = signals[...,b0_index]>0
         fit_results = self.IAR_algorithm.fit(signals, mask=mask)
         
