@@ -72,6 +72,8 @@ class TCML_TechnionIIT_lsqBOBYQA(OsipiBase):
         bounds = ([self.bounds["D"][0], self.bounds["Dp"][0], self.bounds["f"][0], self.bounds["S0"][0]],
                        [self.bounds["D"][1], self.bounds["Dp"][1], self.bounds["f"][1], self.bounds["S0"][1]])
         initial_guess = [self.initial_guess["D"], self.initial_guess["Dp"], self.initial_guess["f"], self.initial_guess["S0"]]
+        # the fit fails if the initial guess is outside the bounds, so move such values to the nearest bound
+        initial_guess = list(np.clip(initial_guess, bounds[0], bounds[1]))
 
         fit_results = self.fit_least_squares(self.bvalues, np.array(signals)[:,np.newaxis], bounds, initial_guess.copy())
 
