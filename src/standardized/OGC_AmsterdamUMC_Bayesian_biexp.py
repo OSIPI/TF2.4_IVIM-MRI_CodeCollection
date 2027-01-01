@@ -118,6 +118,9 @@ class OGC_AmsterdamUMC_Bayesian_biexp(OsipiBase):
         # Get index of b=0
         shape=np.shape(signals)
 
+        if not np.any(self.bvalues == 0):
+            # the segmented fit that gives the starting points and the prior divides by the signal at b=0
+            raise ValueError("The Bayesian full-volume fit needs at least one b-value of 0")
         b0_index = np.where(self.bvalues == 0)[0][0]
         # Mask of voxels where signal at b=0 >= 0.5
         valid_mask = signals[..., b0_index] >= 0
